@@ -4,8 +4,11 @@ Luma is a Flutter app for planning a morning and evening skincare routine, check
 off each day, and keeping a short skin journal. Personal records stay on the device,
 encrypted. There is no account, no backend and no AI service.
 
-> **Status:** portfolio project, V1 feature-complete. Tested in the iOS Simulator only;
-> not published on any app store.
+> **Status:** portfolio project, V1 feature-complete; not published on any app store.
+> The V1 release this repository was derived from was checked by hand in the iOS
+> Simulator (iPhone 17, iOS 26.2) only. This portfolio edition (synthetic sample
+> catalog) is verified by the automated test suite; it has not been rebuilt or run in
+> the Simulator or on a real device.
 
 <p>
   <img src="docs/screenshots/03-bugun.png" width="200" alt="Today screen with the evening routine checklist">
@@ -102,12 +105,15 @@ test/         unit and widget tests, including privacy and wording regressions
   without UI.
 - **One controller** (`lib/state/luma_controller.dart`) owns state and persistence; the
   UI reads it through Riverpod.
-- **Network only on explicit action.** Typing does nothing; pressing Search or entering
-  a barcode sends one request.
+- **Network only on explicit action.** Nothing is requested at start-up or while
+  typing. Pressing Search, looking up a barcode, or tapping "Görseli yükle" on a
+  product sends one request to Open Beauty Facts.
 
 ## Screenshots
 
-All screenshots use synthetic data, taken in the iOS Simulator (iPhone 17).
+Taken in the iOS Simulator (iPhone 17, iOS 26.2) from the V1 release build, with
+synthetic products entered by hand ("Örnek Marka"). The bundled catalog list is not
+shown in them, so they look the same in this portfolio edition.
 
 | | | |
 | --- | --- | --- |
@@ -131,8 +137,8 @@ Notes:
 - `flutter_gemma` remains a dependency even though the model feature is off. It pulls
   in `sqlite3`, whose build hook downloads a SQLite binary on the first build, so the
   first build needs internet access.
-- Only iOS has been run (Simulator, iOS 26). Android and physical devices haven't been
-  verified.
+- Only the V1 release has been run, in the iOS Simulator (iPhone 17, iOS 26.2). This
+  portfolio edition, Android and physical devices haven't been run.
 
 ## Tests
 
@@ -155,9 +161,18 @@ The tests cover:
 
 - Routines, journal entries and products are stored on the device, encrypted. On iOS
   these files are excluded from device backups.
-- The app goes online only when the user searches. The search term or barcode goes to
-  Open Beauty Facts; no personal record is sent. Like any web request, the server sees
-  the device's IP address.
+- The app makes network requests only on an explicit user action, and only to Open
+  Beauty Facts:
+  - pressing Search sends the search term
+  - a barcode lookup sends the barcode
+  - tapping "Görseli yükle" on a product loads that one photo from the Open Beauty Facts
+    image server
+- No personal record is sent. Like any web request, the server sees the device's IP
+  address.
+- Nothing is requested at start-up. An optional Firebase catalog client is in the code
+  but stays inactive unless a project ID is supplied at build time
+  (`--dart-define`); this repository supplies none.
+- Reminders are scheduled locally on the device.
 - V1 asks for no camera or photo permission. The usage strings in `Info.plist` remain
   because the related plugins are still dependencies.
 - The repository contains no real personal data, face photos or API keys. Screenshots
@@ -218,10 +233,13 @@ günlüğü tutmak için yazılmış bir Flutter uygulamasıdır.
 
 - **Gizlilik:** kişisel kayıtlar yalnızca cihazda, şifreli olarak saklanır. Hesap,
   sunucu veya yapay zekâ hizmeti yoktur.
-- **Ürün arama:** kullanıcı yalnızca "Ara"ya bastığında Open Beauty Facts'e istek
-  gönderilir.
+- **Ağ erişimi:** uygulama yalnızca kullanıcı bir işlem yaptığında Open Beauty Facts'e
+  istek gönderir: "Ara"ya basıldığında, barkod arandığında veya "Görseli yükle"ye
+  dokunulduğunda. Açılışta istek yoktur.
 - **Luma Koç:** cihazdaki sabit kurallarla çalışır ve hangi kayda dayandığını söyler.
   Tıbbi tavsiye veya ürün önerisi vermez.
 - **Örnek ürünler:** uygulamayla gelen ürünler gerçek değildir. Hepsi "Örnek Marka"
   adını taşır, barkod, görsel veya bağlantı içermez.
-- **Durum:** V1 tamamlandı. Yalnızca iOS Simülatöründe test edildi, mağazada yayımlanmadı.
+- **Durum:** V1 tamamlandı; mağazada yayımlanmadı. Bu deponun dayandığı V1 sürümü
+  yalnızca iOS Simülatöründe (iPhone 17, iOS 26.2) elle denendi. Bu portföy sürümü
+  otomatik testlerle doğrulandı; simülatörde veya gerçek cihazda çalıştırılmadı.
